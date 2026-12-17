@@ -1031,10 +1031,12 @@ mod tests {
 
     #[test]
     fn custom_position_keeps_bottom_anchor_steady() {
-        let mut cfg = Config::default();
-        cfg.position_mode = PositionMode::Custom;
-        cfg.custom_x = Some(1500);
-        cfg.custom_y = Some(1000);
+        let cfg = Config {
+            position_mode: PositionMode::Custom,
+            custom_x: Some(1500),
+            custom_y: Some(1000),
+            ..Config::default()
+        };
         let s = OverlayState::new(cfg);
         let area = Rect {
             left: 0,

@@ -116,10 +116,6 @@ impl TrayIcon {
             Shell_NotifyIconW(NIM_MODIFY, &nid);
         }
     }
-
-    pub fn show_menu(&self, cfg: &Config, paused: bool, available_skins: &[String]) {
-        show_popup_menu(self.hwnd, cfg, paused, available_skins);
-    }
 }
 
 pub fn show_popup_menu(hwnd: HWND, cfg: &Config, paused: bool, available_skins: &[String]) {

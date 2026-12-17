@@ -179,6 +179,38 @@ impl Surface {
         unsafe { std::slice::from_raw_parts_mut(self.bits, (self.width * self.height * 4) as usize) }
     }
 
+    pub fn fill_round_rect(&self, x: f32, y: f32, w: f32, h: f32, r: f32, argb: u32) {
+        fill_round_rect(self.graphics, x, y, w, h, r, argb);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn fill_round_rect_gradient(
+        &self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        r: f32,
+        top_argb: u32,
+        bottom_argb: u32,
+    ) {
+        fill_round_rect_gradient(self.graphics, x, y, w, h, r, top_argb, bottom_argb);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn stroke_round_rect(
+        &self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        r: f32,
+        argb: u32,
+        width: f32,
+    ) {
+        stroke_round_rect(self.graphics, x, y, w, h, r, argb, width);
+    }
+
     /// Save the surface to a PNG file using GDI+'s built-in PNG encoder.
     pub fn save_png(&self, path: &Path) -> bool {
         let wide = to_wide(&path.to_string_lossy());
@@ -272,7 +304,7 @@ impl Drop for FontSet {
 pub struct Renderer {
     fonts: FontSet,
     measure_surface: Surface,
-    pub skins: SkinCache,
+    pub(crate) skins: SkinCache,
     pub surface: Option<Surface>,
 }
 
@@ -1395,7 +1427,7 @@ fn make_round_rect_path(x: f32, y: f32, w: f32, h: f32, r: f32) -> *mut GpPath {
     }
 }
 
-pub fn fill_round_rect(g: *mut GpGraphics, x: f32, y: f32, w: f32, h: f32, r: f32, argb: u32) {
+pub(crate) fn fill_round_rect(g: *mut GpGraphics, x: f32, y: f32, w: f32, h: f32, r: f32, argb: u32) {
     if (argb >> 24) == 0 || w <= 0.1 || h <= 0.1 {
         return;
     }
@@ -1410,7 +1442,7 @@ pub fn fill_round_rect(g: *mut GpGraphics, x: f32, y: f32, w: f32, h: f32, r: f3
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn fill_round_rect_gradient(
+pub(crate) fn fill_round_rect_gradient(
     g: *mut GpGraphics,
     x: f32,
     y: f32,
@@ -1447,7 +1479,7 @@ pub fn fill_round_rect_gradient(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn stroke_round_rect(
+pub(crate) fn stroke_round_rect(
     g: *mut GpGraphics,
     x: f32,
     y: f32,
@@ -1470,7 +1502,7 @@ pub fn stroke_round_rect(
     }
 }
 
-pub fn draw_line(
+fn draw_line(
     g: *mut GpGraphics,
     x1: f32,
     y1: f32,
@@ -1490,7 +1522,7 @@ pub fn draw_line(
     }
 }
 
-pub fn fill_ellipse(g: *mut GpGraphics, x: f32, y: f32, w: f32, h: f32, argb: u32) {
+fn fill_ellipse(g: *mut GpGraphics, x: f32, y: f32, w: f32, h: f32, argb: u32) {
     if (argb >> 24) == 0 || w <= 0.1 || h <= 0.1 {
         return;
     }

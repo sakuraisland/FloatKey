@@ -1,9 +1,9 @@
 pub mod config;
 pub mod keys;
-pub mod pet;
+pub(crate) mod pet;
 pub mod renderer;
-pub mod skins;
+pub(crate) mod skins;
 pub mod state;
 pub mod theme;
-pub mod tray;
+pub(crate) mod tray;
 pub mod win32;

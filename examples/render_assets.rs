@@ -13,10 +13,7 @@ use windows_sys::Win32::Graphics::GdiPlus::{
 };
 
 use floatkey::config::{Config, DisplayMode, ThemeId};
-use floatkey::renderer::{
-    fill_round_rect, fill_round_rect_gradient, stroke_round_rect, to_wide, GdiPlusToken, Renderer,
-    Surface,
-};
+use floatkey::renderer::{to_wide, GdiPlusToken, Renderer, Surface};
 use floatkey::state::OverlayState;
 
 fn main() {
@@ -45,8 +42,8 @@ fn render_hero(renderer: &mut Renderer, path: &Path) {
 
     let g = canvas.graphics;
     // Simulated desktop window frame
-    fill_round_rect(g, 48.0, 32.0, 1024.0, 416.0, 20.0, 0xCC11_1522);
-    stroke_round_rect(g, 48.5, 32.5, 1023.0, 415.0, 19.5, 0x33FF_FFFF, 1.0);
+    canvas.fill_round_rect(48.0, 32.0, 1024.0, 416.0, 20.0, 0xCC11_1522);
+    canvas.stroke_round_rect(48.5, 32.5, 1023.0, 415.0, 19.5, 0x33FF_FFFF, 1.0);
     unsafe {
         for (x, col) in [(76.0, 0xFFFF_5F56), (96.0, 0xFFFF_BD2E), (116.0, 0xFF27_C93F)] {
             let mut b: *mut GpSolidFill = null_mut();
@@ -76,7 +73,7 @@ fn render_hero(renderer: &mut Renderer, path: &Path) {
         (0.0, 240.0, 0x16FF_CE26),
     ];
     for (i, (indent, w, col)) in lines.iter().enumerate() {
-        fill_round_rect(g, 84.0 + indent, 286.0 + i as f32 * 24.0, *w, 9.0, 4.5, *col);
+        canvas.fill_round_rect(84.0 + indent, 286.0 + i as f32 * 24.0, *w, 9.0, 4.5, *col);
     }
 
     // Hero title + tagline on the left side
@@ -119,8 +116,8 @@ fn render_hero(renderer: &mut Renderer, path: &Path) {
     );
 
     // Subtle simulated rounded taskbar pill along bottom of the editor window
-    fill_round_rect(g, 56.0, 412.0, 1008.0, 32.0, 12.0, 0x880B_0E17);
-    fill_round_rect(g, 498.0, 422.0, 124.0, 12.0, 6.0, 0x28FF_FFFF);
+    canvas.fill_round_rect(56.0, 412.0, 1008.0, 32.0, 12.0, 0x880B_0E17);
+    canvas.fill_round_rect(498.0, 422.0, 124.0, 12.0, 6.0, 0x28FF_FFFF);
 
     // Stationary Milk Frog floating docked in the bottom-right corner above the taskbar
     let mut sp = OverlayState::new(Config {
@@ -163,8 +160,7 @@ fn render_poses(renderer: &mut Renderer, path: &Path) {
     for (i, title) in titles.iter().enumerate() {
         let x = start_x + i as i32 * (card_w + gap);
         let y = 18;
-        fill_round_rect_gradient(
-            canvas.graphics,
+        canvas.fill_round_rect_gradient(
             x as f32,
             y as f32,
             card_w as f32,
@@ -173,8 +169,7 @@ fn render_poses(renderer: &mut Renderer, path: &Path) {
             0xFF1B_2133,
             0xFF12_1622,
         );
-        stroke_round_rect(
-            canvas.graphics,
+        canvas.stroke_round_rect(
             x as f32 + 0.5,
             y as f32 + 0.5,
             card_w as f32 - 1.0,
@@ -263,9 +258,8 @@ fn render_themes(renderer: &mut Renderer, path: &Path) {
     ];
 
     for (theme, title, bg1, bg2, label_col, x, y) in cards {
-        fill_round_rect_gradient(canvas.graphics, x as f32, y as f32, 524.0, 274.0, 18.0, bg1, bg2);
-        stroke_round_rect(
-            canvas.graphics,
+        canvas.fill_round_rect_gradient(x as f32, y as f32, 524.0, 274.0, 18.0, bg1, bg2);
+        canvas.stroke_round_rect(
             x as f32 + 0.5,
             y as f32 + 0.5,
             523.0,
@@ -359,7 +353,7 @@ fn render_gif_frames(renderer: &mut Renderer, dir: &Path) {
         let nx = (cx / w as f32) * 2.0 - 1.0;
         let ny = (cy / h as f32) * 2.0 - 1.0;
 
-        if frame < 24 || frame >= 38 {
+        if !(24..38).contains(&frame) {
             state.pet.set_mouse_normalized(nx, ny);
         }
 
@@ -391,8 +385,7 @@ fn render_gif_frames(renderer: &mut Renderer, dir: &Path) {
 
         state.tick(55.0);
         let mut canvas = Surface::new(w, h).unwrap();
-        fill_round_rect_gradient(
-            canvas.graphics,
+        canvas.fill_round_rect_gradient(
             0.0,
             0.0,
             w as f32,
@@ -431,8 +424,7 @@ fn render_gif_frames(renderer: &mut Renderer, dir: &Path) {
 
 fn fill_backdrop_dark(canvas: &Surface) {
     let g = canvas.graphics;
-    fill_round_rect_gradient(
-        g,
+    canvas.fill_round_rect_gradient(
         0.0,
         0.0,
         canvas.width as f32,
